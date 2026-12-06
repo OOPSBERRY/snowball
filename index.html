@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>스노우볼 만들기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 1. 처음 화면 -->
+  <section id="home" class="screen active">
+    <div class="home-inner">
+      <header>
+        <p class="eyebrow">종이 도안으로 만드는 3D</p>
+        <h1>스노우볼 만들기</h1>
+        <p class="lead">도안에 색칠하고 넣고 싶은 것을 그려서 사진을 찍으면,<br />흔들 수 있는 스노우볼이 돼요.</p>
+      </header>
+
+      <ol class="steps">
+        <li>
+          <span class="num">1</span>
+          <div>
+            <h2>도안 인쇄</h2>
+            <p>원하는 모양을 골라 A4 용지에 가로로 인쇄해요. 네 모서리의 검은 네모가 잘리지 않게 해 주세요. 사진을 올리면 어떤 도안인지 앱이 알아봐요.</p>
+            <div class="shapes">
+              <a class="btn" href="template.html?shape=sphere" target="_blank" rel="noopener">구 모양</a>
+              <a class="btn" href="template.html?shape=star" target="_blank" rel="noopener">별 모양</a>
+              <a class="btn" href="template.html?shape=tree" target="_blank" rel="noopener">트리 모양</a>
+              <a class="btn" href="template.html?shape=snowman" target="_blank" rel="noopener">눈사람 모양</a>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <div>
+            <h2>색칠하고 그리기</h2>
+            <p>유리 속 배경과 받침을 색칠하고, 스노우볼에 넣을 것을 그려요. 동그라미 두 개가 한 쌍이라 앞모습과 뒷모습을 그리면 말랑한 입체 장식이 돼요. 뒷모습은 비워 두어도 괜찮아요.</p>
+            <p class="tip">흰색과 아주 연한 색은 투명해지니 진하게 칠해 주세요. 하얗게 둘 곳(눈사람 몸 등)은 진한 펜으로 테두리를 끊김 없이 그리면 하얗게 채워져요.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num">3</span>
+          <div>
+            <h2>사진 올리기</h2>
+            <p>종이를 평평하게 놓고 위에서 찍어요. 네 모서리가 모두 보여야 해요.</p>
+            <div class="row">
+              <label class="btn primary">
+                사진 찍기
+                <input id="file-camera" type="file" accept="image/*" capture="environment" hidden />
+              </label>
+              <label class="btn">
+                앨범에서 고르기
+                <input id="file-album" type="file" accept="image/*" hidden />
+              </label>
+            </div>
+          </div>
+        </li>
+      </ol>
+
+      <p class="sample-line">도안이 아직 없다면 예시로 보기:
+        <button class="link" data-sample="sphere">구</button> ·
+        <button class="link" data-sample="star">별</button> ·
+        <button class="link" data-sample="tree">트리</button> ·
+        <button class="link" data-sample="snowman">눈사람</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- 2. 모서리 확인 -->
+  <section id="check" class="screen">
+    <div class="bar">
+      <button class="btn ghost" data-go="home">뒤로</button>
+      <p id="check-msg" class="bar-msg">표식 네 곳에 점이 맞는지 확인해요.</p>
+    </div>
+    <div id="check-stage" class="check-stage">
+      <canvas id="check-canvas"></canvas>
+      <div id="handles"></div>
+    </div>
+    <div class="bar bottom">
+      <p class="hint">점이 어긋났다면 손가락으로 끌어서 검은 네모 가운데에 맞춰요.</p>
+      <button id="btn-build" class="btn primary">스노우볼 만들기</button>
+    </div>
+  </section>
+
+  <!-- 3. 스노우볼 -->
+  <section id="globe" class="screen dark">
+    <div id="stage" class="stage"></div>
+    <div class="bar overlay">
+      <button class="btn ghost light" data-go="home">처음으로</button>
+      <p id="globe-hint" class="bar-msg light">스노우볼을 손가락으로 잡고 흔들어 보세요</p>
+    </div>
+    <div class="toolbar">
+      <button id="btn-shake" class="btn light">흔들기</button>
+      <button id="btn-photo" class="btn light">사진 저장</button>
+      <button id="btn-video" class="btn light">흔드는 영상 저장</button>
+    </div>
+    <div id="rec" class="rec" hidden><span class="dot"></span><span id="rec-text">녹화 중</span></div>
+  </section>
+
+  <div id="busy" class="busy" hidden><p id="busy-text">스노우볼을 만들고 있어요</p></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

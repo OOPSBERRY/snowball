@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>스노우볼 도안</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    body { background: #e6e1d6; }
+    .tools {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      max-width: 1140px; margin: 0 auto; padding: 16px 20px;
+    }
+    .tools p { font-size: 14px; color: var(--sub); line-height: 1.5; flex: 1; }
+    .shape-nav { display: flex; gap: 14px; font-size: 15px; }
+    .shape-nav a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .shape-nav .on { color: var(--accent); }
+    .sheet {
+      width: min(297mm, calc(100% - 32px));
+      margin: 0 auto 40px;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+    .sheet svg { display: block; width: 100%; height: auto; }
+    @media print {
+      body { background: #fff; }
+      .tools { display: none; }
+      .sheet { width: 297mm; height: 210mm; margin: 0; box-shadow: none; }
+      .sheet svg { width: 297mm; height: 210mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tools">
+    <nav class="shape-nav" id="shape-nav"></nav>
+    <p>인쇄 설정에서 용지는 A4 가로, 배율은 100%(실제 크기)로 골라 주세요.</p>
+    <button class="btn primary" onclick="window.print()">인쇄하기</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <script type="module">
+    import { TEMPLATES, TEMPLATE_LIST } from './js/layout.js';
+    import { templateSVG } from './js/template.js';
+    const shape = new URLSearchParams(location.search).get('shape') || 'sphere';
+    const t = TEMPLATES[shape] || TEMPLATES.sphere;
+    document.title = `스노우볼 도안 · ${t.name}`;
+    document.getElementById('sheet').innerHTML = templateSVG(t, { forPrint: false });
+    // 다른 모양으로 바꾸기
+    document.getElementById('shape-nav').innerHTML = TEMPLATE_LIST.map((x) =>
+      x.id === t.id ? `<span class="on">${x.name}</span>` : `<a href="?shape=${x.id}">${x.name}</a>`
+    ).join('');
+  </script>
+</body>
+</html>
