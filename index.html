@@ -19,6 +19,7 @@
   <section id="intro" class="screen steel active">
     <div id="intro-stage" class="stage"></div>
     <h1 class="sr-only">나만의 스노우볼</h1>
+    <button id="btn-qr" class="btn qr-open" aria-haspopup="dialog">QR 코드</button>
     <div class="intro-cta">
       <button id="btn-start" class="btn primary start">시작하기</button>
     </div>
@@ -143,6 +144,16 @@
         <button id="notice-cancel" class="btn notice-cancel" hidden>취소</button>
         <button id="notice-ok" class="btn notice-ok">확인</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 친구들이 휴대폰으로 찍어 들어올 수 있는 QR 코드 -->
+  <div id="qr" class="qr" hidden>
+    <div class="qr-box" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+      <p id="qr-title" class="qr-title">휴대폰 카메라로 찍어 보세요</p>
+      <img class="qr-img" src="img/qr.svg" alt="snowball-jade.vercel.app 으로 가는 QR 코드" width="264" height="264" />
+      <p class="qr-url">snowball-jade.vercel.app</p>
+      <button id="qr-close" class="btn primary qr-close">닫기</button>
     </div>
   </div>
 

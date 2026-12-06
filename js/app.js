@@ -367,6 +367,22 @@ $('#btn-again').addEventListener('click', () => {
   openGlobe(lastBuild.drawing, lastBuild.name, lastBuild.label);
 });
 
+// ---------- QR 코드 ----------
+const qrBox = $('#qr');
+function openQr() {
+  qrBox.hidden = false;
+  $('#qr-close').focus();
+}
+function closeQr() {
+  qrBox.hidden = true;
+  $('#btn-qr').focus();
+}
+$('#btn-qr').addEventListener('click', openQr);
+$('#qr-close').addEventListener('click', closeQr);
+// 바깥을 누르거나 Esc를 누르면 닫힌다
+qrBox.addEventListener('click', (e) => { if (e.target === qrBox) closeQr(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !qrBox.hidden) closeQr(); });
+
 // iOS는 기기 흔들기를 쓰려면 허락이 필요하다(버튼을 누를 때 물어본다)
 function askMotion() {
   const D = window.DeviceMotionEvent;
