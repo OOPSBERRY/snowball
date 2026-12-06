@@ -54,7 +54,7 @@ function starPoints(cx, cy, R, r) {
 
 // 트리: 세 층
 function treePoints() {
-  const right = [[70, 30], [88, 60], [80, 60], [101, 91], [92, 91], [113, 124]];
+  const right = [[70, 30], [88, 58], [81, 58], [100, 86], [92, 86], [112, 112]];
   const left = right.slice(1).reverse().map(([x, y]) => [140 - x, y]);
   return [...right, ...left];
 }
@@ -88,9 +88,10 @@ export const TEMPLATES = {
     code: 2,
     name: '트리 모양',
     glass: { type: 'prism', points: treePoints(), depth: 44 },
-    // 네모난 바닥이 둥근 받침 안에 들어가도록 받침 윗선을 올렸다
-    floor: 104,
-    base: { top: 111, bottom: 156, topHalf: 42, bottomHalf: 47 },
+    // 나무와 받침 사이를 줄기로 띄운다(줄기도 색칠할 수 있다)
+    floor: 107,
+    neck: { half: 8, top: 112, bottom: 123 },
+    base: { top: 123, bottom: 163, topHalf: 30, bottomHalf: 40 },
     ornScale: 0.8,
   },
   snowman: {
@@ -185,6 +186,8 @@ export function blankSamplePoints(t) {
       if (glassSdf(t.glass, x, y) < clear) continue;
       // 칸 위의 "앞·뒤" 글자까지 피하려고 조금 넉넉히
       if (circles.some((o) => nearCircle(x, y, o, clear + 3))) continue;
+      const nk = t.neck;
+      if (nk && y > nk.top - clear && y < nk.bottom + clear && Math.abs(x - ORIGIN.x) < nk.half + clear) continue;
       const b = t.base;
       if (y > b.top - clear && y < b.bottom + clear && Math.abs(x - ORIGIN.x) < b.bottomHalf + clear) continue;
       if (t.textBoxes.some((r) => x > r.x - clear && x < r.x + r.w + clear && y > r.y - clear && y < r.y + r.h + clear)) continue;

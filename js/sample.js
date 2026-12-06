@@ -5,7 +5,7 @@ import { PAGE, ORIGIN, glassBounds, glassSdf } from './layout.js';
 const LOOKS = {
   sphere: { sky: '#3b6fb6', hill: '#5e9e6e', dots: '#ffe27a', base: '#c0392b' },
   star: { sky: '#4b3f8f', hill: null, dots: '#ffe27a', base: '#27408b' },
-  tree: { sky: '#2f8a57', hill: null, dots: '#ffd24a', base: '#8a5a33' },
+  tree: { sky: '#2f8a57', hill: null, dots: '#ffd24a', base: '#8a5a33', neck: '#5a3a22' },
   snowman: { sky: '#8fcbe8', hill: null, dots: '#f2c230', base: '#2e7d6b' },
 };
 
@@ -97,16 +97,17 @@ export async function makeSamplePhoto(t, { tilt = -0.06, shade = 0.35 } = {}) {
   basePath.quadraticCurveTo(cx, b.bottom + 4, cx - b.bottomHalf, b.bottom - 4);
   basePath.closePath();
   crayon(basePath, look.base, 0.9);
+  if (t.neck && look.neck) {
+    const nk = new Path2D();
+    nk.rect(cx - t.neck.half, t.neck.top, t.neck.half * 2, t.neck.bottom - t.neck.top);
+    crayon(nk, look.neck, 0.9);
+  }
   c.save();
   c.clip(basePath);
   c.fillStyle = '#f4c542';
   c.fillRect(0, b.top + 8, 210, 5);
   c.fillRect(0, b.bottom - 14, 210, 3);
   c.restore();
-  c.fillStyle = '#fff6e0';
-  c.font = '400 7px Pretendard, sans-serif';
-  c.textAlign = 'center';
-  c.fillText('우리 반', cx, b.top + 26);
 
   // 오너먼트 그림
   const P = t.ornaments;

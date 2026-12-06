@@ -21,7 +21,7 @@ export function templateSVG(t, { forPrint = true } = {}) {
     sq(ORIENT_MARK, ORIENT_MARK.size) +
     ID_BITS.map((p, i) => ((t.code >> i) & 1 ? sq(p, ID_SIZE) : '')).join('');
 
-  const font = `font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif"`;
+  const font = `font-family="KkakdugiDrafting, 'Apple SD Gothic Neo', sans-serif"`;
   const circle = (c) =>
     `<circle cx="${c.cx}" cy="${c.cy}" r="${c.r}" fill="none" stroke="#9a9a9a" stroke-width="0.4" stroke-dasharray="1.6 1.2"/>`;
   const label = (c, text) =>
@@ -41,22 +41,23 @@ export function templateSVG(t, { forPrint = true } = {}) {
   <defs><clipPath id="${clipId}"><rect x="0" y="0" width="${PAGE.w}" height="${b.top}"/></clipPath></defs>
   <rect width="${PAGE.w}" height="${PAGE.h}" fill="#fff"/>
   ${markers}
-  <text x="36" y="21" ${font} font-size="6" font-weight="400" fill="#222">스노우볼 도안</text>
+  <text x="36" y="21" ${font} font-size="6" font-weight="300" fill="#222">스노우볼 도안</text>
   <text x="36" y="27" ${font} font-size="3.2" font-weight="300" fill="#555">${t.name}</text>
   <text x="196" y="21" ${font} font-size="3.6" font-weight="300" fill="#333">이름</text>
   <line x1="205" y1="22" x2="249" y2="22" stroke="#777" stroke-width="0.3"/>
   <path d="${base}" fill="none" stroke="#666" stroke-width="0.5"/>
+  ${t.neck ? `<rect x="${cx - t.neck.half}" y="${t.neck.top}" width="${t.neck.half * 2}" height="${t.neck.bottom - t.neck.top}" fill="none" stroke="#666" stroke-width="0.5"/>` : ''}
   <g clip-path="url(#${clipId})">${glass}</g>
   ${orns}
   <g ${font} font-weight="300" fill="#333">
-    <text x="30" y="175" font-size="3.4" font-weight="400" fill="#222">만드는 순서</text>
+    <text x="30" y="175" font-size="3.4" font-weight="300" fill="#222">만드는 순서</text>
     <g font-size="3.1">
       <text x="30" y="181">1. 유리 속 배경과 받침을 색칠해요.</text>
       <text x="30" y="186.5">2. 동그라미에 넣고 싶은 것의 앞모습과 뒷모습을 그려요.</text>
       <text x="34" y="191.5" fill="#666">뒷모습 칸을 비워 두면 앞모습이 비쳐 보여요.</text>
       <text x="30" y="197">3. 네 모서리의 검은 네모가 다 보이게 위에서 찍어요.</text>
     </g>
-    <text x="150" y="175" font-size="3.4" font-weight="400" fill="#b23a2e">잘 나오게 하는 법</text>
+    <text x="150" y="175" font-size="3.4" font-weight="300" fill="#b23a2e">잘 나오게 하는 법</text>
     <g font-size="3.1">
       <text x="150" y="181">· 진하게 칠해요. 흰색과 아주 연한 색은 투명해져요.</text>
       <text x="150" y="186.5">· 하얗게 둘 곳은 진한 펜으로 테두리를 끊김 없이 그려요.</text>

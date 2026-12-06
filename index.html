@@ -4,20 +4,28 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>스노우볼 만들기</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="css/style.css" />
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
       }
     }
   </script>
 </head>
 <body>
-  <!-- 1. 처음 화면 -->
-  <section id="home" class="screen active">
+  <!-- 0. 첫 화면 -->
+  <section id="intro" class="screen steel active">
+    <div id="intro-stage" class="stage"></div>
+    <h1 class="sr-only">나만의 스노우볼</h1>
+    <div class="intro-cta">
+      <button id="btn-start" class="btn primary start">시작하기</button>
+    </div>
+  </section>
+
+  <!-- 1. 만드는 방법 -->
+  <section id="home" class="screen">
     <div class="home-inner">
       <header>
         <p class="eyebrow">종이 도안으로 만드는 3D</p>
@@ -66,6 +74,11 @@
         </li>
       </ol>
 
+      <div id="again" class="again" hidden>
+        <p>방금 만든 <span id="again-name">스노우볼</span>이 있어요.</p>
+        <button id="btn-again" class="btn">다시 보기</button>
+      </div>
+
       <p class="sample-line">도안이 아직 없다면 예시로 보기:
         <button class="link" data-sample="sphere">구</button> ·
         <button class="link" data-sample="star">별</button> ·
@@ -92,22 +105,46 @@
   </section>
 
   <!-- 3. 스노우볼 -->
-  <section id="globe" class="screen dark">
+  <section id="globe" class="screen steel">
     <div id="stage" class="stage"></div>
     <div class="bar overlay">
-      <button class="btn ghost light" data-go="home">처음으로</button>
-      <p id="globe-hint" class="bar-msg light">스노우볼을 손가락으로 잡고 흔들어 보세요</p>
+      <button id="btn-leave" class="btn">처음으로</button>
+      <p id="globe-hint" class="bar-msg on-steel">스노우볼을 손가락으로 잡고 흔들어 보세요</p>
+      <button id="btn-sound" class="btn sound" aria-pressed="false">소리 켜기</button>
+    </div>
+    <div class="name-row">
+      <input id="globe-name" class="name-input" type="text" maxlength="16" enterkeyhint="done" autocomplete="off"
+        placeholder="스노우볼 이름 짓기" aria-label="스노우볼 이름" aria-describedby="name-msg" />
+      <p id="name-msg" class="name-msg" role="status" hidden>쓸 수 없는 말이 들어 있어요. 다른 이름을 지어 주세요.</p>
     </div>
     <div class="toolbar">
-      <button id="btn-shake" class="btn light">흔들기</button>
-      <button id="btn-photo" class="btn light">사진 저장</button>
-      <button id="btn-video" class="btn light">흔드는 영상 저장</button>
+      <button id="btn-shake" class="btn primary">흔들기</button>
+      <button id="btn-photo" class="btn">사진 저장</button>
+      <button id="btn-video" class="btn">흔드는 영상 저장</button>
     </div>
     <div id="rec" class="rec" hidden><span class="dot"></span><span id="rec-text">녹화 중</span></div>
   </section>
 
-  <div id="busy" class="busy" hidden><p id="busy-text">스노우볼을 만들고 있어요</p></div>
+  <div id="busy" class="busy" hidden>
+    <div class="snowflake" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4b3c7a" stroke-width="1.1" stroke-linecap="square">
+        <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4.2l3 2.6 3-2.6M9 19.8l3-2.6 3 2.6M3.9 10.6l3.4-.9-.9-3.4M20.1 13.4l-3.4.9.9 3.4M3.9 13.4l3.4.9-.9 3.4M20.1 10.6l-3.4-.9.9-3.4"/>
+        <path d="M12 9.6l2.1 1.2v2.4L12 14.4l-2.1-1.2v-2.4z" stroke="#8a6520"/>
+      </svg>
+    </div>
+    <p id="busy-text">스노우볼을 만들고 있어요</p>
+  </div>
   <div id="toast" class="toast" hidden></div>
+  <!-- 확인을 눌러야 닫히는 안내 -->
+  <div id="notice" class="notice" hidden>
+    <div class="notice-box" role="alertdialog" aria-modal="true" aria-labelledby="notice-text">
+      <p id="notice-text"></p>
+      <div class="notice-actions">
+        <button id="notice-cancel" class="btn notice-cancel" hidden>취소</button>
+        <button id="notice-ok" class="btn notice-ok">확인</button>
+      </div>
+    </div>
+  </div>
 
   <script type="module" src="js/app.js"></script>
 </body>

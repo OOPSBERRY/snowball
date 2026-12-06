@@ -234,6 +234,7 @@ export function extractDrawing(canvas, corners, t) {
   return {
     background: extractGlobe(sampler, t),
     base: extractBase(sampler, t),
+    neck: t.neck ? extractNeckColor(sampler, t) : null,
     ornaments: t.ornaments
       .map((p) => {
         const front = extractPiece(sampler, p.front);
@@ -361,7 +362,7 @@ function extractGlobe(sampler, t) {
   const W = Math.round((bb.x1 - bb.x0) * ppm), H = Math.round((bb.y1 - bb.y0) * ppm);
   const data = new Float32Array(W * H * 4);
   const filled = new Uint8Array(W * H);
-  let inked = 0, total = 0;
+  let inked = 0, total = 0, inkSum = 0;
   for (let py = 0; py < H; py++) {
     for (let px = 0; px < W; px++) {
       const mx = bb.x0 + (px + 0.5) / ppm;
@@ -371,7 +372,9 @@ function extractGlobe(sampler, t) {
       if (glassSdf(g, mx, my) > -1.8) continue;
       const i = py * W + px;
       const c = sampler(mx, my);
-      const a = smooth(0.1, 0.32, inkOf(c));
+      const ink = inkOf(c);
+      const a = smooth(0.1, 0.32, ink);
+      inkSum += ink;
       total++;
       if (a > 0.5) inked++;
       const cc = boost(c);
@@ -385,7 +388,8 @@ function extractGlobe(sampler, t) {
   const out = ctx.createImageData(W, H);
   for (let i = 0; i < W * H * 4; i++) out.data[i] = data[i] * 255;
   ctx.putImageData(out, 0, 0);
-  return { canvas: cv, bounds: bb, coverage: inked / Math.max(1, total) };
+  // strength: 칠한 진하기 평균(0 흰 종이 ~ 1 아주 진함)
+  return { canvas: cv, bounds: bb, coverage: inked / Math.max(1, total), strength: inkSum / Math.max(1, total) };
 }
 
 // 사진 속 도안이 어떤 모양인지: 오른위 작은 네모 두 칸을 읽는다
@@ -406,6 +410,25 @@ export function identifyTemplate(canvas, corners) {
 }
 
 // 받침: 사다리꼴 안쪽만 쓰고 바깥은 가장자리 색으로 채운다
+// 줄기 칸의 평균 색. 칠하지 않았으면 null
+function extractNeckColor(sampler, t) {
+  const nk = t.neck;
+  const sum = [0, 0, 0];
+  let n = 0, inked = 0;
+  for (let y = nk.top + 1.5; y <= nk.bottom - 1.5; y += 0.8) {
+    for (let x = ORIGIN.x - nk.half + 1.5; x <= ORIGIN.x + nk.half - 1.5; x += 0.8) {
+      const c = sampler(x, y);
+      const mx = Math.max(...c), mn = Math.min(...c);
+      n++;
+      if (1 - mn < 0.12 && mx - mn < 0.08) continue; // 빈 종이
+      inked++;
+      sum[0] += c[0]; sum[1] += c[1]; sum[2] += c[2];
+    }
+  }
+  if (!n || inked / n < 0.3) return null;
+  return boost(sum.map((v) => v / inked), 1.12);
+}
+
 function extractBase(sampler, t) {
   const b = t.base;
   const g = { cx: ORIGIN.x };
@@ -416,6 +439,7 @@ function extractBase(sampler, t) {
   const ctx = cv.getContext('2d');
   const out = ctx.createImageData(W, H);
   const inset = 1.6;
+  let inkSum = 0, inkN = 0;
   for (let py = 0; py < H; py++) {
     for (let px = 0; px < W; px++) {
       const fy = (py + 0.5) / H;
@@ -427,7 +451,10 @@ function extractBase(sampler, t) {
       my = Math.max(b.top + inset, Math.min(bottomY - inset, my));
       const half = b.topHalf + ((my - b.top) / hmm) * (b.bottomHalf - b.topHalf) - inset;
       dx = Math.max(-half, Math.min(half, dx));
-      const c = boost(sampler(g.cx + dx, my), 1.12);
+      const raw = sampler(g.cx + dx, my);
+      inkSum += inkOf(raw);
+      inkN++;
+      const c = boost(raw, 1.12);
       const i = (py * W + px) * 4;
       out.data[i] = c[0] * 255;
       out.data[i + 1] = c[1] * 255;
@@ -436,7 +463,7 @@ function extractBase(sampler, t) {
     }
   }
   ctx.putImageData(out, 0, 0);
-  return { canvas: cv };
+  return { canvas: cv, strength: inkSum / Math.max(1, inkN) };
 }
 
 // 오너먼트 한 칸: 칠한 부분의 모양(alpha)과 색을 잘라 낸다
